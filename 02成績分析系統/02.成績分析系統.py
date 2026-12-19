@@ -11,90 +11,86 @@
 
 進階挑戰：將統計結果整理成表格輸出。
 
-import tkinter as tk
-# 1. 建立主視窗
-window = tk.Tk()
-window.title("我的第一個視窗")
-window.geometry("1200x600")  # 設定視窗寬x高
 
-# 2. 放上文字標籤
-label = tk.Label(window, text="哈囉！點看看下面的按鈕", font=("微軟正黑體", 12))
-label.pack(pady=15)
-
-# 3. 定義按鈕被點擊時要做的事
-def on_click():
-    label.config(text="你按到按鈕了！")
-
-# 4. 建立按鈕並放上視窗
-btn = tk.Button(window, text="點我一下", command=on_click, bg="#4CAF50", fg="white")
-btn.pack(pady=10)
-
-# 5. 放圖片（支援 .png / .gif；若要放 .jpg 需另外裝 Pillow 套件）
-# img = tk.PhotoImage(file="你的圖片路徑.png")
-# img_label = tk.Label(window, image=img)
-# img_label.pack()
-
-# 啟動視窗主迴圈
-window.mainloop()
 '''
 import os
+
+print(os.getcwd())   # 印出目前的起點（工作目錄）
+
 all_score={}
-all_name={}
-put={}#暫時放資料的
 check=""#確認使用者要使用甚麼功能
 func=""
 name=""
 grade=0
+stu_pass={}
+stu_fail={}
 
-
-def print_score(all_score):
-    print("目前列表中之學生成績：")
+def print_score(all_score, stu_pass, stu_fail):
+    print(f"學生人數共{len(all_score)}人，目前資料中之學生與成績：")
     for name, score in all_score.items():
         print(f"姓名：{name} | 成績：{score} 分")
+    print(f"最高分：{max(all_score,key=all_score.get)}，成績：{max(all_score.values())} 分 | 最低分：{min(all_score,key=all_score.get)}，成績：{min(all_score.values())} 分")
+    for name, score in all_score.items():
+        if score>=60:
+            stu_pass[name]=score
+        else:
+            stu_fail[name]=score 
+    stu_pass=dict(sorted(stu_pass.items(),key=lambda x:x[1],reverse=True))
+    stu_fail=dict(sorted(stu_fail.items(),key=lambda x:x[1],reverse=True))
+    print(f"\n及格的人數共有{len(stu_pass)}人，學生及其成績列表如下：")
+    for name, score in stu_pass.items():
+        print(f"姓名：{name} | 成績：{score} 分")
+    print(f"\n不及格的人數共有{len(stu_fail)}人，學生及其成績列表如下：")
+    for name, score in stu_fail.items():
+        print(f"姓名：{name} | 成績：{score} 分")
+    print("\n")
 
-
+print("這是一套成績輸入系統，另修改(Modify)、查詢(Find)、輸出(Output)等功能。")
 while func != "B":
-    func=input("這是一套成績輸入系統，提供展示(Display)、新增(Add)、修改(Modify)等功能。\n輸入\"D\"以展示目前資料，輸入\"A\"以新增一筆資料，輸入\"M\"以修正目前資料，輸入\"B\"以離開：")
+    func=input("輸入學生姓名以新增一筆資料，或輸入\"M\"以修正當前資料、輸入\"F\"以查詢特定學生成績，輸入\"O\"以輸出當前資料，輸入\"B\"離開：")
     match func:
         case 'B':
             break
         case 'D':
-            print_score(all_score)
-            func=input("\n輸入\"C\"回上一頁，輸入任意鍵離開：")
-            if func=="C":
-                continue
-            else:
-                break
-        case 'A':
-            func=input("請輸入學生姓名，輸入\"C\"回上一頁：")
-            if func=="C":
-                continue
-            else:
-                name=func
-                all_score[name]=int(input("請輸入成績：")) #新增一個name, score的dict組               
-                all_score=dict(sorted(all_score.items(),key=lambda x: x[1]))    #照名字排序
-                print("新增完成，目前列表中之學生成績：")
-                for name, score in all_score.items():
-                    print(f"姓名：{name} | 成績：{score} 分")
-                func=input("\n輸入\"C\"回原列表，輸入任意鍵離開：")
-                if func=="C":
-                    continue
-                else:
-                    break
+            print_score(all_score, stu_pass, stu_fail)
+            continue
         case 'M':
-            while all_score.get(func)!=True:
+            while True:
                 func=input("請輸入學生姓名來修改成績，輸入\"C\"回上一頁：")
                 if func=="C":
-                    continue
+                    break
                 elif all_score.get(func)==None:
                     print("列表中無該名學生！")
                     continue
                 else:
                     name=func
-                    all_score[name]=input(f"您欲修改的學生名稱為\"{name}，\"，請輸入成績：")
-                    all_score=dict(sorted(all_score.items(),key=lambda x: x[1]))    #照名字排序
+                    all_score[name]=int(input(f"您欲修改的學生名稱為\"{name}，\"，請輸入成績："))
+                    all_score=dict(sorted(all_score.items(),key=lambda x: x[1],reverse=True))    #照成績排序
                     print("修正結果如下：")
-                    print_score(all_score)
+                    print_score(all_score, stu_pass, stu_fail)
+        case 'F':
+            while True:
+                func=input("請輸入學生姓名來查詢成績，輸入\"C\"回上一頁：")
+                if func=="C":
+                    break
+                elif all_score.get(func)==None:
+                    print("列表中無該名學生！")
+                    continue
+                else:
+                    name=func
+                    print(f"姓名：{func} | 成績：{all_score[name]} 分")
+        case 'O':
+            with open('成績/test.txt',"w",encoding="utf8") as f:
+                for name, score in all_score.items():
+                    f.write(f"姓名：{name} | 成績：{score} 分\n")
+            print("檔案\"成績表\"已建立完成！")
+        case _:
+            name=func
+            all_score[name]=int(input("請輸入成績：")) #新增一個name, score的dict組               
+            all_score=dict(sorted(all_score.items(),key=lambda x: x[1],reverse=True))    #照分數排序
+            print("\n新增完成。")
+            print_score(all_score, stu_pass, stu_fail)
+            continue
                     
 
 
